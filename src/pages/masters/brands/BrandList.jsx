@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect  } from 'react';
 import { Tag, Plus, Search, Eye, Edit2, Trash2, Image, CheckCircle, XCircle } from 'lucide-react';
-import { toast } from 'react-toastify';
+import { toast  } from 'react-toastify';
 
 // Import API Methods & Modals
 import { getBrands, deleteBrand } from '../../../api/Axios';
@@ -12,6 +12,7 @@ const BrandList = () => {
   const [brands, setBrands] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
+  
 
   // Modal States
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);

@@ -10,8 +10,7 @@ import {
   XCircle,
   Layers,
   Eye,
-  Image as ImageIcon,
-  Boxes
+  Image as ImageIcon
 } from "lucide-react";
 import AddProduct from "./AddProductModal";
 import EditProduct from "./EditProduct";
@@ -117,7 +116,7 @@ const ProductList = () => {
             Product Management
           </h1>
           <p className="text-sm text-slate-500 mt-1.5 ml-0.5">
-            Manage your store items, stock quantities, categories, and active status.
+            Manage your store items, categories, and active status.
           </p>
         </div>
 
@@ -248,7 +247,6 @@ const ProductList = () => {
                   <th className="px-5 py-4">Category</th>
                   <th className="px-5 py-4">Brand</th>
                   <th className="px-5 py-4">Unit</th>
-                  <th className="px-5 py-4 text-center">Available Stock</th>
                   <th className="px-5 py-4">Status</th>
                   <th className="px-5 py-4 text-center">Actions</th>
                 </tr>
@@ -258,7 +256,6 @@ const ProductList = () => {
                 {filteredProducts.length > 0 ? (
                   filteredProducts.map((item) => {
                     const active = isProductActive(item);
-                    const stock = parseFloat(item.quantity || 0);
                     const unitName = item.unit_name || item.unit?.name || (typeof item.unit === "string" ? item.unit : "Pcs");
 
                     return (
@@ -301,22 +298,6 @@ const ProductList = () => {
                         {/* Unit Name */}
                         <td className="px-5 py-3.5 text-slate-700 font-medium">
                           {unitName}
-                        </td>
-
-                        {/* Available Stock Quantity */}
-                        <td className="px-5 py-3.5 text-center whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
-                              stock > 10
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : stock > 0
-                                ? "bg-amber-50 text-amber-700 border-amber-200"
-                                : "bg-rose-50 text-rose-700 border-rose-200"
-                            }`}
-                          >
-                            <Boxes className="w-3.5 h-3.5" />
-                            {stock > 0 ? `${stock} ${unitName}` : "Out of Stock"}
-                          </span>
                         </td>
 
                         {/* Status Badge */}
@@ -373,7 +354,7 @@ const ProductList = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="8" className="px-4 py-12 text-center">
+                    <td colSpan="7" className="px-4 py-12 text-center">
                       <div className="flex flex-col items-center justify-center">
                         <Package className="w-10 h-10 text-slate-300 mb-2" />
                         <p className="text-slate-500 font-medium text-sm">

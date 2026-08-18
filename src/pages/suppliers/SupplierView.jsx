@@ -19,6 +19,7 @@ import {
   Wallet,
   ArrowRight,
   Printer,
+  Calendar,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -29,6 +30,27 @@ export default function SupplierView({ supplier, onBack }) {
   const navigate = useNavigate();
   const today = new Date().toISOString().split("T")[0];
 
+  
+// Date aur Time Format: DD Mon YYYY, HH:MM AM/PM (e.g., 17 Aug 2026, 02:30 PM)
+const formatDateTime = (dateString) => {
+  if (!dateString || dateString === "N/A") return "-";
+  try {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return String(dateString);
+
+    return date.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  } catch (e) {
+    return String(dateString);
+  }
+};
+
   // States
   const [purchases, setPurchases] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +59,7 @@ export default function SupplierView({ supplier, onBack }) {
 
   // Payment Modal States
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
-  const [selectedPurchase, setSelectedPurchase] = useState(null); // Null means General/Bulk Supplier Payment
+  const [selectedPurchase, setSelectedPurchase] = useState(null);
   const [payAmount, setPayAmount] = useState("");
   const [paymentMode, setPaymentMode] = useState("Cash");
   const [paymentDate, setPaymentDate] = useState(today);
@@ -87,7 +109,7 @@ export default function SupplierView({ supplier, onBack }) {
     0
   );
 
-  // Open Payment Modal (Bulk / Custom Partial Pay — invoice-level pay removed from table)
+  // Open Payment Modal
   const handleOpenPayModal = (purchase = null, prefillAmount = null) => {
     setSelectedPurchase(purchase);
     if (purchase) {
@@ -95,21 +117,16 @@ export default function SupplierView({ supplier, onBack }) {
       setPayAmount(due > 0 ? due : "");
       setNotes(`Payment for Purchase Invoice #${purchase.purchase_no || purchase.id}`);
     } else {
-      // Bulk or Custom Partial Pay
       setPayAmount(prefillAmount !== null ? prefillAmount : totalDueAmount > 0 ? totalDueAmount : "");
       setNotes(`Supplier Balance Payment - ${supplier.supplier_name}`);
     }
     setIsPayModalOpen(true);
   };
 
-  // Apply a paid amount locally across purchase rows (oldest-first),
-  // so the table reflects the payment immediately, even before the
-  // backend's own recompute lands on refetch.
   const applyOptimisticPayment = (paidNow, targetPurchaseId) => {
     setPurchases((prev) => {
       let remaining = parseFloat(paidNow) || 0;
 
-      // Single-invoice payment: only touch that one row.
       if (targetPurchaseId) {
         return prev.map((p) => {
           if (p.id !== targetPurchaseId) return p;
@@ -121,8 +138,6 @@ export default function SupplierView({ supplier, onBack }) {
         });
       }
 
-      // Bulk / partial supplier payment: allocate oldest-due-first
-      // across purchases that still have a due amount.
       const sorted = [...prev].sort(
         (a, b) => new Date(a.purchase_date) - new Date(b.purchase_date)
       );
@@ -172,16 +187,13 @@ export default function SupplierView({ supplier, onBack }) {
       const res = await createSupplierPayment(payload);
       toast.success(res.data?.message || "Payment recorded successfully!");
 
-      // Optimistically reflect the payment in the table right away,
-      // in case the backend response for the refetch is delayed or
-      // doesn't recompute paid/due amounts server-side.
       applyOptimisticPayment(
         parseFloat(payAmount),
         selectedPurchase ? selectedPurchase.id : null
       );
 
       setIsPayModalOpen(false);
-      fetchSupplierPurchases(); // Refresh list to pull the real, backend-computed values
+      fetchSupplierPurchases();
     } catch (error) {
       toast.error(
         error.response?.data?.message || "Failed to submit payment entry!"
@@ -202,7 +214,6 @@ export default function SupplierView({ supplier, onBack }) {
     );
   }
 
-  // Calculate Status Badge Style
   const getStatusBadge = (status) => {
     const s = (status || "").toLowerCase();
     switch (s) {
@@ -218,7 +229,6 @@ export default function SupplierView({ supplier, onBack }) {
     }
   };
 
-  // Filter Purchase Search Locally
   const filteredPurchases = purchases.filter((p) => {
     const pNo = p.purchase_no || `PUR-${p.id}`;
     const warehouse = p.warehouse?.warehouse_name || p.warehouse?.name || "";
@@ -488,8 +498,9 @@ export default function SupplierView({ supplier, onBack }) {
                         {pNo}
                       </td>
 
-                      <td className="p-3 text-gray-600 whitespace-nowrap">
-                        {row.purchase_date}
+                      {/* Updated Date Format Here */}
+                      <td className="p-3 text-gray-600 whitespace-nowrap font-medium">
+                        {formatDateTime(row.purchase_date || row.created_at)}
                       </td>
 
                       <td className="p-3 text-gray-600 whitespace-nowrap">
@@ -529,7 +540,6 @@ export default function SupplierView({ supplier, onBack }) {
                         </span>
                       </td>
 
-                      {/* Action: only View — invoice-level Pay button removed. Use the bulk / partial pay buttons below the table. */}
                       <td className="p-3 text-center whitespace-nowrap">
                         <button
                           type="button"
@@ -559,7 +569,6 @@ export default function SupplierView({ supplier, onBack }) {
                 </tr>
               )}
             </tbody>
-            {/* Table Footer Summary */}
             {filteredPurchases.length > 0 && (
               <tfoot>
                 <tr className="bg-gray-100 font-bold text-gray-900 border-t-2 border-gray-300 text-xs">
@@ -588,11 +597,10 @@ export default function SupplierView({ supplier, onBack }) {
                 </tr>
               </tfoot>
             )}
-            
           </table>
         </div>
 
-        {/* 4. TOTAL SUMMARY VIEW (below table) + Bulk / Partial Payment Actions */}
+        {/* 4. TOTAL SUMMARY VIEW */}
         <div className="bg-slate-800/95 rounded-2xl py-4 px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="grid grid-cols-3 gap-6 text-xs w-full sm:w-auto">
             <div className="flex items-center gap-2">
@@ -638,7 +646,6 @@ export default function SupplierView({ supplier, onBack }) {
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-            {/* Custom Partial Pay Button */}
             <button
               type="button"
               onClick={() => handleOpenPayModal(null, "")}
@@ -647,7 +654,6 @@ export default function SupplierView({ supplier, onBack }) {
               Pay Any Amount (Partial)
             </button>
 
-            {/* Pay Full Due Button */}
             <button
               type="button"
               disabled={totalDueAmount <= 0}
@@ -668,12 +674,10 @@ export default function SupplierView({ supplier, onBack }) {
         </div>
       </div>
 
-
       {/* 5. PAYMENT MODAL POPUP */}
       {isPayModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative animate-in fade-in zoom-in duration-150">
-            {/* Modal Header */}
             <div className="flex justify-between items-center pb-3 border-b border-gray-100 mb-4">
               <div className="flex items-center gap-2">
                 <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
@@ -702,9 +706,7 @@ export default function SupplierView({ supplier, onBack }) {
               </button>
             </div>
 
-            {/* Form */}
             <form onSubmit={handlePaymentSubmit} className="space-y-4 text-xs">
-              {/* Purchase Details Banner */}
               <div className="bg-gray-50 p-3 rounded-xl border border-gray-200/60 flex justify-between items-center">
                 <div>
                   <span className="text-gray-400 font-medium block">
@@ -732,7 +734,6 @@ export default function SupplierView({ supplier, onBack }) {
                 </div>
               </div>
 
-              {/* Amount */}
               <div>
                 <label className="font-semibold text-gray-700 block mb-1">
                   Payment Amount (₹) <span className="text-rose-500">*</span>
@@ -749,7 +750,6 @@ export default function SupplierView({ supplier, onBack }) {
                 />
               </div>
 
-              {/* Payment Mode */}
               <div>
                 <label className="font-semibold text-gray-700 block mb-1">
                   Payment Mode
@@ -767,7 +767,6 @@ export default function SupplierView({ supplier, onBack }) {
                 </select>
               </div>
 
-              {/* Payment Date */}
               <div>
                 <label className="font-semibold text-gray-700 block mb-1">
                   Payment Date
@@ -780,7 +779,6 @@ export default function SupplierView({ supplier, onBack }) {
                 />
               </div>
 
-              {/* Remarks */}
               <div>
                 <label className="font-semibold text-gray-700 block mb-1">
                   Remarks / Notes
@@ -790,30 +788,27 @@ export default function SupplierView({ supplier, onBack }) {
                   placeholder="Payment notes..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500 bg-white"
                 />
               </div>
 
-              {/* Modal Actions */}
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsPayModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 font-semibold cursor-pointer"
+                  className="flex-1 py-2 rounded-xl border border-gray-200 font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingPay}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5 shadow-sm disabled:opacity-60 cursor-pointer"
+                  className="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   {isSubmittingPay ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Saving...
-                    </>
+                    <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    "Submit Payment"
+                    "Confirm Payment"
                   )}
                 </button>
               </div>
@@ -822,16 +817,11 @@ export default function SupplierView({ supplier, onBack }) {
         </div>
       )}
 
-      {/* 6. PRINT LEDGER MODAL */}
+      {/* Print Ledger Modal */}
       {showPrintModal && (
         <SupplierLedgerPrint
           supplier={supplier}
-          ledgerData={purchases}
-          totals={{
-            totalDebit: totalPurchasesAmount,
-            totalCredit: totalPaidAmount,
-            finalBalance: totalDueAmount,
-          }}
+          purchases={purchases}
           onClose={() => setShowPrintModal(false)}
         />
       )}

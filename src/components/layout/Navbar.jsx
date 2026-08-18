@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { 
   Search, 
   Bell, 
@@ -8,7 +8,7 @@ import {
   UserCheck 
 } from "lucide-react";
 
-// Axios file import
+// Axios API import
 import { getUserProfile } from "../../api/Axios";
 
 const Navbar = () => {
@@ -18,9 +18,24 @@ const Navbar = () => {
     email: "",
   });
   const [loading, setLoading] = useState(true);
+  const dropdownRef = useRef(null);
 
+  // 1. Outside click se dropdown close karne ka listener
   useEffect(() => {
-    // 1. Pehle LocalStorage se check karein (Fast rendering ke liye)
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // 2. User Data fetch karne ka effect
+  useEffect(() => {
+    let isMounted = true;
+
+    // LocalStorage se cache check
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
       try {
@@ -35,34 +50,45 @@ const Navbar = () => {
       }
     }
 
-    // 2. Direct Backend API Call
+    // Backend API se live user profile fetch
     const fetchUserData = async () => {
+      const token = localStorage.getItem("token");
+      
+      if (!token) {
+        if (isMounted) setLoading(false);
+        return;
+      }
+
       try {
         const res = await getUserProfile();
         
-        // Response key check (res.data OR res.data.user OR res.data.data)
+        // Response data extraction
         const apiUser = res?.data?.user || res?.data?.data || res?.data;
 
-        if (apiUser && apiUser.email) {
+        if (isMounted && apiUser && (apiUser.email || apiUser.name)) {
           const updatedUser = {
             name: apiUser.name || apiUser.username || "Admin User",
-            email: apiUser.email,
+            email: apiUser.email || "",
           };
           setUser(updatedUser);
-          // LocalStorage bhi update kar dein taaki next time instant load ho
           localStorage.setItem("user", JSON.stringify(updatedUser));
         }
       } catch (error) {
-        console.error("Error fetching user profile from API:", error);
+        // HTTP 500 ya network error aane par application silently fallback handle karegi
+        console.error("API Profile Fetch Failed (Falling back to local storage cache):", error?.response?.data || error.message);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
 
     fetchUserData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  // Helper: Name se Initials (e.g. "Rahul Sharma" -> "RS")
+  // Name se initials extract karne ka helper (e.g. "Rahul Sharma" -> "RS")
   const getInitials = (name) => {
     if (!name) return "U";
     const parts = name.trim().split(" ");
@@ -112,8 +138,8 @@ const Navbar = () => {
           {/* Vertical Divider */}
           <div className="h-6 w-px bg-slate-200"></div>
 
-          {/* User Dropdown */}
-          <div className="relative">
+          {/* User Dropdown Container */}
+          <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               className="flex items-center gap-3 p-1.5 rounded-lg hover:bg-slate-100 transition focus:outline-none cursor-pointer"
@@ -171,6 +197,7 @@ const Navbar = () => {
                 <div className="border-t border-slate-100 my-1"></div>
                 
                 <button
+                  type="button"
                   onClick={handleLogout}
                   className="w-full flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 transition text-left cursor-pointer"
                 >

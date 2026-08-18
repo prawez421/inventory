@@ -32,9 +32,38 @@ api.interceptors.response.use(
 );
 
 // ==========================================
-// 👤 USER API ENDPOINTS
+// 🔑 AUTHENTICATION API ENDPOINTS
 // ==========================================
-export const getUserProfile = () => api.get("/user");
+export const login = (credentials) => api.post("/login", credentials);
+export const register = (data) => api.post("/register", data);
+export const logout = () => api.post("/logout");
+export const getAuthUser = () => api.get("/me");
+
+// 🟢 Backward Compatibility
+export const getUserProfile = getAuthUser;
+
+// ==========================================
+// 👤 USER MANAGEMENT API ENDPOINTS
+// ==========================================
+export const getUsers = (search = "", status = "") =>
+  api.get("/users", {
+    params: { search, status },
+  });
+
+export const getUserById = (id) => api.get(`/users/${id}`);
+export const createUser = (data) => api.post("/users", data);
+export const updateUser = (id, data) => api.put(`/users/${id}`, data);
+export const deleteUser = (id) => api.delete(`/users/${id}`);
+
+// ==========================================
+// 🛡️ ROLE & PERMISSION API ENDPOINTS
+// ==========================================
+export const getRoles = () => api.get("/roles");
+export const getRoleById = (id) => api.get(`/roles/${id}`);
+export const createRole = (data) => api.post("/roles", data);
+export const updateRole = (id, data) => api.put(`/roles/${id}`, data);
+export const deleteRole = (id) => api.delete(`/roles/${id}`);
+export const getPermissions = () => api.get("/permissions");
 
 // ==========================================
 // 📦 PRODUCT & CATEGORY API ENDPOINTS
@@ -160,13 +189,12 @@ export const updatePurchase = (id, data) => api.put(`/purchases/${id}`, data);
 export const deletePurchase = (id) => api.delete(`/purchases/${id}`);
 
 // ==========================================
-// 🔄 PURCHASE RETURN API ENDPOINTS (ADDED FIX)
+// 🔄 PURCHASE RETURN API ENDPOINTS
 // ==========================================
-export const getPurchaseReturns = (search = "") => 
+export const getPurchaseReturns = (search = "") =>
   api.get("/purchase-returns", { params: { search } });
 
-// Axios.js me check/update karein
-export const createPurchaseReturn = (data) => api.post("/purchase-return", data); // Bina 's' ke
+export const createPurchaseReturn = (data) => api.post("/purchase-return", data);
 export const getPurchaseReturnById = (id) => api.get(`/purchase-returns/${id}`);
 export const deletePurchaseReturn = (id) => api.delete(`/purchase-returns/${id}`);
 
@@ -189,17 +217,32 @@ export const updateSale = (id, data) => api.put(`/sales/${id}`, data);
 export const deleteSale = (id) => api.delete(`/sales/${id}`);
 export const getSalesSummary = () => api.get("/sales/summary");
 
-// Pending payment update karne ke liye
 export const updateSalePayment = (id, data) => api.put(`/sales/${id}/pay`, data);
 
 // ==========================================
-// ↩️ SALE RETURN API ENDPOINTS
+// 📤 STOCK OUT API ENDPOINTS
 // ==========================================
-export const getSaleReturns = (search = "") => 
-  api.get("/sale-returns", { params: { search } });
+export const getStockOuts = (search = "", reason = "") => {
+  return api.get("/stock-outs", {
+    params: { search, reason },
+  });
+};
 
-export const createSaleReturn = (data) => api.post("/sale-returns", data);
-export const getSaleReturnById = (id) => api.get(`/sale-returns/${id}`);
-export const deleteSaleReturn = (id) => api.delete(`/sale-returns/${id}`);
+export const getStockOutById = (id) => api.get(`/stock-outs/${id}`);
+export const createStockOut = (data) => api.post("/stock-outs", data);
+export const updateStockOut = (id, data) => api.put(`/stock-outs/${id}`, data);
+export const deleteStockOut = (id) => api.delete(`/stock-outs/${id}`);
+
+// ==========================================
+// 📊 PROFIT & LOSS API ENDPOINTS
+// ==========================================
+export const getProfitLoss = (startDate = "", endDate = "") => {
+  return api.get("/profit-loss", {
+    params: {
+      startDate,
+      endDate,
+    },
+  });
+};
 
 export default api;

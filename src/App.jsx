@@ -15,6 +15,10 @@ import Suppliers from './pages/suppliers/SuppliersModule';
 import PagesPurchase from './pages/purchases/PagesPurchase';
 import Sale from './pages/Sales/SalePages';
 import BrandPage from './pages/masters/brands/BrandPage';
+import Reports from './pages/reports/ReportsPages';
+import UserPages from './pages/users/UsersPages';
+
+
 
 // Helper function to check auth status dynamically
 const isAuthenticated = () => {
@@ -57,6 +61,11 @@ const DashboardLayout = () => {
             <Route path="suppliers/*" element={<Suppliers />} />
             <Route path="purchase/*" element={<PagesPurchase />} />
             <Route path="sales/*" element={<Sale />} />
+            <Route path="report/*" element={<Reports />} />
+            <Route path="users/*" element={<UserPages/>} />
+           
+            
+            
           </Routes>
         </main>
       </div>

@@ -29,6 +29,32 @@ const PurchaseList = () => {
   const [statusFilter, setStatusFilter] = useState('All');
   const [dateFilter, setDateFilter] = useState('');
 
+  // Date & Time Formatter Function
+  const formatDateTime = (rawObj) => {
+    // Priority: created_at has exact time, then purchase_date, then updated_at / date
+    const dateString = rawObj?.created_at || rawObj?.purchase_date || rawObj?.updated_at || rawObj?.date;
+    
+    if (!dateString || dateString === 'N/A') return 'N/A';
+    
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return String(dateString); // Fallback if format is non-standard
+      
+      const pad = (num) => String(num).padStart(2, '0');
+      
+      const year = date.getFullYear();
+      const month = pad(date.getMonth() + 1);
+      const day = pad(date.getDate());
+      const hours = pad(date.getHours());
+      const minutes = pad(date.getMinutes());
+      const seconds = pad(date.getSeconds());
+
+      return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    } catch (e) {
+      return String(dateString);
+    }
+  };
+
   // Fetch Purchases from Backend API
   const fetchPurchasesList = async () => {
     try {
@@ -201,7 +227,7 @@ const PurchaseList = () => {
             <thead className="bg-gray-100 text-gray-600 uppercase text-[11px] font-bold border-b border-gray-200">
               <tr>
                 <th className="p-3">Purchase No</th>
-                <th className="p-3">Date</th>
+                <th className="p-3 whitespace-nowrap">Date & Time</th>
                 <th className="p-3">Supplier</th>
                 <th className="p-3">Warehouse</th>
                 <th className="p-3 text-right">Total (₹)</th>
@@ -232,9 +258,9 @@ const PurchaseList = () => {
                         {pNo}
                       </td>
 
-                      {/* Date */}
-                      <td className="p-3 text-gray-600 whitespace-nowrap">
-                        {row.purchase_date}
+                      {/* Date & Time Column */}
+                      <td className="p-3 font-mono font-medium text-gray-600 whitespace-nowrap">
+                        {formatDateTime(row)}
                       </td>
 
                       {/* Supplier */}
