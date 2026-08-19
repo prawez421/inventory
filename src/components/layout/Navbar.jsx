@@ -11,6 +11,7 @@ import {
 // Axios API import
 import { getUserProfile } from "../../api/Axios";
 
+
 const Navbar = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [user, setUser] = useState({
@@ -180,14 +181,14 @@ const Navbar = () => {
                 </div>
                 
                 <a
-                  href="#profile"
+                  href="/settings/profile/"
                   className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition"
                 >
                   <UserCheck className="w-4 h-4" />
                   My Profile
                 </a>
                 <a
-                  href="#settings"
+                  href="/settings/profile/"
                   className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition"
                 >
                   <Settings className="w-4 h-4" />

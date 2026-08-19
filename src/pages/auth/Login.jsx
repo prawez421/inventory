@@ -56,7 +56,23 @@ function Login() {
         password,
       });
 
-      localStorage.setItem("token", response.data.token);
+      // 1. Auth Token Save Karein
+      if (response.data.token) {
+        localStorage.setItem("token", response.data.token);
+      }
+
+      // 2. Logged-in User ki ID save karein (Har tarah ke response key format ke liye safe check)
+      const userData = response.data.user || response.data.data || response.data;
+      const userId = userData?.id || response.data.user_id;
+
+      if (userId) {
+        localStorage.setItem("user_id", userId);
+      }
+
+      // Optional: Pura user object bhi stringify karke save karein
+      if (userData) {
+        localStorage.setItem("user", JSON.stringify(userData));
+      }
 
       if (rememberMe) {
         localStorage.setItem("rememberedEmail", email);

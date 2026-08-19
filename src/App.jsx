@@ -17,6 +17,9 @@ import Sale from './pages/Sales/SalePages';
 import BrandPage from './pages/masters/brands/BrandPage';
 import Reports from './pages/reports/ReportsPages';
 import UserPages from './pages/users/UsersPages';
+import Roles from './pages/users/roles/Roles';
+import Profile from './pages/setting/Profile';
+
 
 
 
@@ -63,6 +66,9 @@ const DashboardLayout = () => {
             <Route path="sales/*" element={<Sale />} />
             <Route path="report/*" element={<Reports />} />
             <Route path="users/*" element={<UserPages/>} />
+            <Route path='/users/roles/' element={<Roles />} />
+            <Route path='/settings/profile' element={<Profile />} />
+           
            
             
             

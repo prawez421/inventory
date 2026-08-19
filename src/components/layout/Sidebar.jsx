@@ -41,6 +41,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 
+
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -190,6 +191,7 @@ const Sidebar = () => {
         { label: "Add User", path: "/users/add", icon: UserPlus },
         { label: "User List", path: "/users/list", icon: Users },
         { label: "Roles", path: "/users/roles", icon: Shield },
+       
       ],
     },
     {
@@ -198,10 +200,10 @@ const Sidebar = () => {
       label: "Settings",
       icon: Settings,
       children: [
-        { label: "Company Details", path: "/settings/company", icon: Building },
-        { label: "GST Settings", path: "/settings/gst", icon: Percent },
+        // { label: "Company Details", path: "/settings/company", icon: Building },
+        // { label: "GST Settings", path: "/settings/gst", icon: Percent },
         { label: "Profile", path: "/settings/profile", icon: User },
-        { label: "Change Password", path: "/settings/password", icon: Lock },
+        // { label: "Change Password", path: "/settings/password", icon: Lock },
       ],
     },
   ];

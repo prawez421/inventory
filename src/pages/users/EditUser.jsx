@@ -12,7 +12,7 @@ import {
   Shield, 
   Lock 
 } from 'lucide-react';
-import { getUserById, updateUser, getRoles } from '../../api/Axios'; // Apne Axios path ke mutabiq verify karein
+import { getUserById, updateUser, getRoles } from '../../api/Axios'; // Path match karein
 
 const EditUser = () => {
   const { id } = useParams();
@@ -37,7 +37,9 @@ const EditUser = () => {
 
   // Initial Fetch: User Details & Roles
   useEffect(() => {
-    fetchInitialData();
+    if (id) {
+      fetchInitialData();
+    }
   }, [id]);
 
   const fetchInitialData = async () => {
@@ -53,11 +55,11 @@ const EditUser = () => {
       const userData = userRes.data?.data || userRes.data?.user || userRes.data;
       if (userData) {
         setFormData({
-          name: userData.name || '',
-          email: userData.email || '',
-          phone: userData.phone || '',
-          role_id: userData.role_id || userData.role?.id || '',
-          status: userData.status || 'active',
+          name: userData.name ?? '',
+          email: userData.email ?? '',
+          phone: userData.phone ?? '',
+          role_id: userData.role_id ?? userData.role?.id ?? '',
+          status: userData.status ?? 'active',
           password: '',
           password_confirmation: ''
         });
@@ -82,6 +84,7 @@ const EditUser = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    
     // Clear field-specific validation error on change
     if (validationErrors[name]) {
       setValidationErrors((prev) => ({ ...prev, [name]: null }));
@@ -95,6 +98,15 @@ const EditUser = () => {
     setValidationErrors({});
     setSuccessMessage('');
 
+    // Quick Frontend Password Mismatch Check
+    if (formData.password && formData.password !== formData.password_confirmation) {
+      setValidationErrors({
+        password_confirmation: ['Password confirmation does not match.']
+      });
+      setSubmitLoading(false);
+      return;
+    }
+
     // Prepare payload (Only send password if provided)
     const payload = {
       name: formData.name,
@@ -104,13 +116,14 @@ const EditUser = () => {
       status: formData.status,
     };
 
-    if (formData.password) {
+    if (formData.password.trim() !== '') {
       payload.password = formData.password;
       payload.password_confirmation = formData.password_confirmation;
     }
 
     try {
       const response = await updateUser(id, payload);
+      
       if (response.status === 200 || response.data?.status || response.data?.success) {
         setSuccessMessage('User updated successfully!');
         setTimeout(() => {
@@ -348,10 +361,15 @@ const EditUser = () => {
                     value={formData.password_confirmation}
                     onChange={handleChange}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                    className={`w-full pl-10 pr-4 py-2.5 bg-slate-50 border ${
+                      validationErrors.password_confirmation ? 'border-red-400 bg-red-50/20' : 'border-slate-200'
+                    } rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all`}
                   />
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                 </div>
+                {validationErrors.password_confirmation && (
+                  <p className="text-xs text-red-500 mt-1">{validationErrors.password_confirmation[0]}</p>
+                )}
               </div>
 
             </div>
@@ -369,7 +387,7 @@ const EditUser = () => {
             <button
               type="submit"
               disabled={submitLoading}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-sm shadow-indigo-200 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold shadow-sm shadow-indigo-200 transition-all disabled:opacity-50 cursor-pointer"
             >
               {submitLoading ? (
                 <>

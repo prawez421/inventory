@@ -11,6 +11,7 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
+    
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -244,5 +245,14 @@ export const getProfitLoss = (startDate = "", endDate = "") => {
     },
   });
 };
+
+
+
+// 🔑 Permission Update Function (Fix for Uncaught SyntaxError)
+export const updateRolePermissions = (id, payload, type = "roles") => {
+  const endpoint = type === "roles" 
+    ? `/roles/${id}/permissions` 
+    : `/users/${id}/permissions`;
+}
 
 export default api;
